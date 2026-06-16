@@ -1,4 +1,4 @@
-# UXarray Vorticity Cookbook
+# UXarray 涡度分析教程
 
 <img src="thumbnails/thumbnail.png" alt="thumbnail" width="300"/>
 
@@ -6,85 +6,91 @@
 [![Binder](https://binder.projectpythia.org/badge_logo.svg)](https://binder.projectpythia.org/v2/gh/ProjectPythia/uxarray-vorticity-cookbook/main?labpath=notebooks)
 [![DOI](https://zenodo.org/badge/475509405.svg)](https://zenodo.org/badge/latestdoi/475509405)
 
-This Project Pythia Cookbook demonstrates how to use [UXarray](https://uxarray.readthedocs.io) to read an MPAS unstructured-grid NetCDF dataset, compute relative vorticity from the 10-meter zonal and meridional wind components, and visualize the results as shaded polygon plots on global and regional maps.
+> **译者的话**
+>
+> 本仓库是 [Project Pythia / uxarray-vorticity-cookbook](https://github.com/ProjectPythia/uxarray-vorticity-cookbook) 的中文翻译版。原项目由 [Pythia](https://projectpythia.org/) 社区维护，是一套面向地球科学与数据可视化领域的 Python 实战教程。
+>
+> 翻译的目标是让国内的气象、海洋、地球科学领域的同学和研究者能够更方便地学习和使用 UXarray 进行涡度分析。教程中涉及的技术术语尽量保留英文原文，以方便与原始文档和代码对照。代码部分保持不变，仅对 Markdown 文本和注释进行了翻译。
+>
+> 本翻译基于 LLM 自动翻译 + 人工校对完成，如有不当之处欢迎提 Issue 或 PR。
+>
+> —— [longtsing](https://github.com/longtsing)
 
-## Motivation
+---
 
-TEST CLAUDE
-TEST CLAUDE
-Keep on testing
+## 关于本教程
 
-MPAS (Model for Prediction Across Scales) uses an unstructured Voronoi mesh that cannot be handled by conventional grid-aware tools. UXarray provides an xarray-compatible interface for unstructured grids, making it straightforward to load MPAS output, apply differential operators such as curl and divergence, and create publication-quality visualizations — all without interpolating to a regular lat/lon grid.
+本教程演示了如何使用 [UXarray](https://uxarray.readthedocs.io) 读取 MPAS 非结构化网格 NetCDF 数据集，从 10 米纬向和经向风分量计算相对涡度，并将结果可视化为全球和区域地图上的着色多边形图。
 
-By the end of this cookbook you will know how to:
+### 学习动机
 
-- Open an MPAS grid topology file and a diagnostic output file together with `ux.open_dataset`
-- Select individual time steps from face-centered variables
-- Compute relative vorticity (∂v/∂x − ∂u/∂y) with a single call to `UxDataArray.curl`
-- Render the result as a shaded polygon plot with `plot.polygons`
-- Extract a regional subdomain with `subset.bounding_box`
+MPAS (Model for Prediction Across Scales) 使用非结构化 Voronoi 网格，无法通过传统的网格感知工具进行处理。UXarray 为非结构化网格提供了与 xarray 兼容的接口，使得加载 MPAS 输出、应用微分算子（如涡度和散度）以及创建出版级可视化变得简单直接——所有操作均无需插值到规则的经纬度网格。
 
-## Authors
+在本教程结束时，你将能够：
 
-[John Clyne](https://github.com/clyne)
+- 使用 `ux.open_dataset` 同时打开 MPAS 网格拓扑文件和诊断输出文件
+- 从面中心变量中选择单个时间步
+- 通过单次调用 `UxDataArray.curl` 计算相对涡度 (∂v/∂x − ∂u/∂y)
+- 使用 `plot.polygons` 将结果渲染为带阴影的多边形图
+- 使用 `subset.bounding_box` 提取区域子域
 
-### Contributors
+## 原作者
+
+John Clyne
+
+### 贡献者
 
 <a href="https://github.com/ProjectPythia/uxarray-vorticity-cookbook/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=ProjectPythia/uxarray-vorticity-cookbook" />
 </a>
 
-## Structure
+## 教程结构
 
-This cookbook contains a single notebook that walks through the full workflow from data loading to visualization.
+### 从 MPAS 数据计算涡度
 
-### Vorticity from MPAS Data
+该教程涵盖：
 
-The notebook covers:
+1. **加载数据集** — 使用 `ux.open_dataset` 打开一个包含 40,962 个单元格的 MPAS-Atmosphere 120 km 网格
+2. **提取风分量** — 选择单个时间步的 `u10`（纬向）和 `v10`（经向）10 米风场
+3. **计算涡度** — 调用 `u10.curl(v10)` 以获取相对涡度的垂直分量
+4. **绘图** — 全球阴影多边形地图、u10/v10/涡度的并排对比，以及北大西洋区域放大图
 
-1. **Loading the dataset** — opening a 40,962-cell MPAS-Atmosphere 120 km mesh with `ux.open_dataset`
-2. **Extracting wind components** — selecting `u10` (zonal) and `v10` (meridional) 10-meter winds for a single time step
-3. **Computing vorticity** — calling `u10.curl(v10)` to obtain the vertical component of relative vorticity
-4. **Plotting** — global shaded polygon map, side-by-side comparison of u10/v10/vorticity, and a North Atlantic regional zoom
+## 如何运行
 
-## Running the Notebooks
+### 方式一：在线运行（推荐新手）
 
-You can run the notebook using [Binder](https://binder.projectpythia.org/) or on your local machine.
+最简单的方式是通过 Binder 直接在浏览器中运行，无需安装任何软件：
 
-### Running on Binder
+1. 打开你感兴趣的 Notebook 页面
+2. 点击页面右上角的 🚀 火箭图标
+3. 选择 **"launch Binder"**
+4. 等待环境加载完成后即可交互
 
-The simplest way to interact with a Jupyter Notebook is through
-[Binder](https://binder.projectpythia.org/), which enables the execution of a
-[Jupyter Book](https://jupyterbook.org) in the cloud. Simply navigate to
-the top right corner of the book chapter you are viewing and click
-on the rocket ship icon, then select "launch Binder". After a moment you
-will be presented with a notebook you can interact with. Code cells
-have no output until you execute them by pressing {kbd}`Shift`+{kbd}`Enter`.
+> 如果你不熟悉 Jupyter Notebook 的操作，可以参考 [Jupyter 入门指南](https://foundations.projectpythia.org/foundations/getting-started-jupyter)。
 
-### Running on Your Own Machine
+### 方式二：本地运行
 
-1. Clone the repository:
+如果你想在本地机器上运行，请按以下步骤操作：
+
+1. 克隆仓库
 
    ```bash
    git clone https://github.com/ProjectPythia/uxarray-vorticity-cookbook.git
-   ```
-
-2. Move into the directory:
-
-   ```bash
    cd uxarray-vorticity-cookbook
    ```
 
-3. Create and activate the conda environment:
+2. 创建并激活 conda 环境
 
    ```bash
    conda env create -f environment.yml
-   conda activate uxarray-vorticity-cookbook-dev
+   conda activate uxarray-vorticity-cookbook
    ```
 
-4. Start JupyterLab:
+3. 启动 JupyterLab
 
    ```bash
    cd notebooks/
    jupyter lab
    ```
+
+首次运行建议先浏览 [Pythia Foundations](https://foundations.projectpythia.org) 中的 Python 和 Jupyter 基础内容。
